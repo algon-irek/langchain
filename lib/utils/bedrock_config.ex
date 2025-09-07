@@ -93,6 +93,12 @@ defmodule LangChain.Utils.BedrockConfig do
           access_key_id: Application.fetch_env!(:langchain, :aws_access_key_id),
           secret_access_key: Application.fetch_env!(:langchain, :aws_secret_access_key)
         ]
+        |> Kernel.then(fn creds ->
+          case Application.fetch_env(:langchain, :aws_session_token) do
+            {:ok, token} -> [token: token] ++ creds
+            _ -> creds
+          end
+        end)
       end,
       region: Application.fetch_env!(:langchain, :aws_region)
     }
